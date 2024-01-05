@@ -55,7 +55,7 @@ func setupMap() {
 
 ## Keep the Map in Focus
 
-The sample uses [`func pointOfInterestTemplate(_ aTemplate: CPPointOfInterestTemplate, didChangeMapRegion region: MKCoordinateRegion)`](https://developer.apple.com/documentation/carplay/cppointofinteresttemplatedelegate/3626473-pointofinteresttemplate) to keep the map in focus. The data `CLLocationManager` provides for a given location can become outdated as a user is moving. This means the results need to be updated as the map region changes.
+The sample uses [`pointOfInterestTemplate(_:didChangeMapRegion:)`](https://developer.apple.com/documentation/carplay/cppointofinteresttemplatedelegate/pointofinteresttemplate(_:didchangemapregion:)) to keep the map in focus. The data `CLLocationManager` provides for a given location can become outdated as a user is moving. This means the results need to be updated as the map region changes.
 
 ``` swift
 extension TemplateManager: CPPointOfInterestTemplateDelegate {
