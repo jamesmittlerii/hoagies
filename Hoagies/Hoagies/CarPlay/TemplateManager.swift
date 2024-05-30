@@ -2,7 +2,7 @@
 See the LICENSE.txt file for this sample’s licensing information.
 
 Abstract:
-`TemplateManager` manages the CPTemplates that the app displays.
+Methods for managing the `CPTemplates` that the app displays.
 */
 
 import CarPlay
@@ -11,15 +11,19 @@ import os
 
 class TemplateManager: NSObject {
     
-    // A custom class that provides false data for use in the app.
+    static let mananger = TemplateManager()
+    
+    // A custom class that provides test data for use in the app.
     private class CustomLocalSearchResponse: MKLocalSearch.Response {
         
         override var mapItems: [MKMapItem] {
-            return FalseHoagieData.falseMapItems()
+            return TestHoagieData.testMapItems().compactMap { item in
+                item.mapItem
+            }
         }
         
         override var boundingRegion: MKCoordinateRegion {
-            return FalseHoagieData.falseRegion
+            return TestHoagieData.testRegion
         }
     }
 
@@ -148,7 +152,7 @@ class TemplateManager: NSObject {
     }
     
     private func setButtons(place: CPPointOfInterest) {
-        /// - Tag: push
+        /// - Tag: map
         // Make ordering the primary button.
         let button = CPTextButton(title: "Order", textStyle: .normal, handler: { (button) in
             MemoryLogger.shared.appendEvent("Order tapped \(place).")
@@ -175,29 +179,39 @@ class TemplateManager: NSObject {
     
     private func showOrderTemplate(place: CPPointOfInterest) {
         let alert = alertForPlace(place)
-        
         let infoTemplate = CPInformationTemplate(
             title: "Order Options",
-            layout: CPInformationTemplateLayout.leading,
-            items: FalseHoagieData.falseQuickOrders.compactMap({ (orderItem) -> CPInformationItem in
-                return CPInformationItem(title: orderItem.type, detail: orderItem.order.joined(separator: "\n"))
+            layout: CPInformationTemplateLayout.twoColumn,
+            items: [TestHoagieData.lastOrder(), TestHoagieData.houseFavoriteOrder()].compactMap({ (orderItem) -> CPInformationItem in
+                return CPInformationItem(title: orderItem.type, detail: orderItem.order.joined(separator: ""))
             }),
             actions: [
-                CPTextButton(title: "Order Last", textStyle: .confirm, handler: { [weak self] (button) in
+                CPTextButton(title: "Last Order", textStyle: .confirm, handler: { [weak self] (button) in
                     MemoryLogger.shared.appendEvent("Ordering last \(place).")
-                    self?.carplayInterfaceController?.presentTemplate(alert, animated: true) { (done, error) in
+                    do {
+                        try OrderingService.placeOrder(hoagieOrder: TestHoagieData.lastOrder())
+                        self?.carplayInterfaceController?.presentTemplate(alert, animated: true) { (done, error) in
+                            self?.handleError(error, prependedMessage: "Error presenting \(alert.classForCoder)")
+                        }
+                    } catch {
                         self?.handleError(error, prependedMessage: "Error presenting \(alert.classForCoder)")
                     }
                 }),
-                CPTextButton(title: "Order Favorite", textStyle: .confirm, handler: { [weak self] (button) in
+                CPTextButton(title: "House Favorite", textStyle: .confirm, handler: { [weak self] (button) in
                     MemoryLogger.shared.appendEvent("Ordering favorite \(place).")
-                    self?.carplayInterfaceController?.presentTemplate(alert, animated: true) { (done, error) in
+                    do {
+                        try OrderingService.placeOrder(hoagieOrder: TestHoagieData
+                            .houseFavoriteOrder())
+                        self?.carplayInterfaceController?.presentTemplate(alert, animated: true) { (done, error) in
+                            self?.handleError(error, prependedMessage: "Error presenting \(alert.classForCoder)")
+                        }
+                    } catch {
                         self?.handleError(error, prependedMessage: "Error presenting \(alert.classForCoder)")
                     }
                 })
             ])
         
-        // Two templates is the maximum for quick-ordering CarPlay apps. The sample validates it here as a reminder.
+        // Two templates is the maximum for CarPlay quick-ordering apps. It's a good practice to validate in your apps.
         if let controller = carplayInterfaceController,
            controller.templates.count < 2 {
             carplayInterfaceController?.pushTemplate(infoTemplate, animated: true) { [weak self] (done, error) in
@@ -249,24 +263,17 @@ class TemplateManager: NSObject {
     }
     
     private func requestLocation() {
-        guard CLLocationManager.locationServicesEnabled() else {
-            MemoryLogger.shared.appendEvent("Please enable location services.")
-            return
-        }
-        
-        if locationManager.authorizationStatus == .authorizedWhenInUse ||
-            locationManager.authorizationStatus == .authorizedAlways {
-            locationManager.startUpdatingLocation()
-        } else {
-            locationManager.requestWhenInUseAuthorization()
-        }
+        (locationManager.authorizationStatus == .authorizedWhenInUse ||
+            locationManager.authorizationStatus == .authorizedAlways) ?
+        locationManager.startUpdatingLocation() :
+        locationManager.requestWhenInUseAuthorization()
     }
     
     private func search(for queryString: String?) {
         let searchRequest = MKLocalSearch.Request()
         searchRequest.naturalLanguageQuery = queryString
         
-        // Confine the map search area to an area around the user's current location.
+        // Confine the map search to an area around the person's current location.
         searchRequest.region = boundingRegion
         searchRequest.resultTypes = .pointOfInterest
         

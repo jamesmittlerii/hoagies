@@ -2,13 +2,26 @@
 See the LICENSE.txt file for this sample’s licensing information.
 
 Abstract:
-`AppDelegate` is the `UIApplicationDelegate`.
+The app's entry point, which is the SwiftUI equivilent of `UIApplicationDelegate`.
 */
 
 import UIKit
 
-@UIApplicationMain
-class AppDelegate: UIResponder, UIApplicationDelegate {
+class AppDelegate: NSObject, UIApplicationDelegate {
+    
+    var window: UIWindow?
+    
+    func application(
+        _ application: UIApplication,
+        configurationForConnecting connectingSceneSession: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
+        
+        let configuration = UISceneConfiguration(
+            name: "SceneConfiguration",
+            sessionRole: connectingSceneSession.role)
+        return configuration
+    }
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         MemoryLogger.shared.appendEvent("Application finished launching.")

@@ -21,7 +21,6 @@ extension TemplateManager: CLLocationManagerDelegate {
                         title: "Ok",
                         style: .default,
                         handler: { [weak self] (action) in
-                            MemoryLogger.shared.appendEvent("Location unavailable \(manager.authorizationStatus).")
                             self?.carplayInterfaceController?.setRootTemplate(
                                 CPTabBarTemplate(templates: []), animated: false, completion: { (done, error) in
                                     MemoryLogger.shared.appendEvent("Error setting root template.")
