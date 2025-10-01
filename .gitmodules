@@ -1,0 +1,6 @@
+[submodule "fastlane"]
+	path = fastlane
+	url = git@github.com:jamesmittlerii/fastlane.git
+[submodule "Hoagies/fastlane"]
+	path = Hoagies/fastlane
+	url = git@github.com:jamesmittlerii/fastlane.git
